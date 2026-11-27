@@ -36,8 +36,8 @@ formLogin.addEventListener("submit", async (evento) => {
   cargando(boton, true, "Entrando…");
 
   try {
-    const { token, usuario } = await iniciarSesion(leerFormulario(formLogin));
-    guardarSesion(token, usuario);
+    const { token } = await iniciarSesion(leerFormulario(formLogin));
+    guardarToken(token);
     window.location.href = "app.html";
   } catch (error) {
     // 400 -> errores por campo ; 401 -> email o clave incorrectos
@@ -59,8 +59,8 @@ formRegistro.addEventListener("submit", async (evento) => {
   try {
     await registrar(datos);
     // Registro listo (201): iniciar sesión de una vez con los mismos datos
-    const { token, usuario } = await iniciarSesion({ email: datos.email, password: datos.password });
-    guardarSesion(token, usuario);
+    const { token } = await iniciarSesion({ email: datos.email, password: datos.password });
+    guardarToken(token);
     window.location.href = "app.html";
   } catch (error) {
     // 400 -> errores por campo ; 409 -> email repetido (también viene por campo)

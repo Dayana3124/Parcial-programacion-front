@@ -1,4 +1,7 @@
-// app.html: el CRUD de productos
+// app.html: la tienda.
+// - Usuario: ve el catálogo, agrega al carrito y compra (ver carrito.page.js).
+// - Administrador: agrega, edita y borra productos, cambia el stock y ve las ventas.
+// El rol se pide a la API (GET /auth/perfil); la API también lo revisa en cada petición.
 
 // Sin sesión no se entra a esta página
 if (!haySesion()) cerrarSesion("Inicia sesión para ver los productos.");
@@ -21,8 +24,9 @@ const selectCategoria = document.querySelector("#p-categoria");
 const modalBorrar = document.querySelector("#modal-borrar");
 const toast = document.querySelector("#toast");
 
-let usuario = obtenerUsuario();
-let editandoId = null; // null = creando (POST) ; número = editando (PUT)
+let usuario = null;          // { id, nombre, email, rol } que devuelve la API
+let editandoId = null;       // null = creando (POST) ; número = editando (PUT)
+const productosVisibles = new Map(); // id -> producto, de la última lista
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
 // ---------- Utilidades ----------
@@ -31,7 +35,7 @@ function mostrarToast(texto, tipo = "ok") {
   toast.classList.toggle("toast--error", tipo === "error");
   toast.hidden = false;
   clearTimeout(mostrarToast.timer);
-  mostrarToast.timer = setTimeout(() => (toast.hidden = true), 3000);
+  mostrarToast.timer = setTimeout(() => (toast.hidden = true), 3500);
 }
 
 // Errores comunes de las rutas protegidas
@@ -51,10 +55,18 @@ function esAdmin() {
   return usuario?.rol === "admin";
 }
 
-// ---------- Usuario en la barra ----------
-function pintarUsuario() {
-  document.querySelector("#usuario-nombre").textContent = `Hola, ${usuario?.nombre ?? ""}`;
-  document.querySelector("#usuario-rol").textContent = esAdmin() ? "Administrador" : "Usuario";
+// ---------- Barra y botones según el rol ----------
+function prepararVista() {
+  document.querySelector("#usuario-nombre").textContent = `Hola, ${usuario.nombre}`;
+  document.querySelector("#usuario-rol").textContent = esAdmin() ? "Administrador" : "Cliente";
+  document.querySelector("#titulo-pagina").textContent = esAdmin() ? "Administrar productos" : "Catálogo";
+
+  // Admin: crear productos y ver ventas. Usuario: carrito y sus compras.
+  document.querySelector("#boton-nuevo").hidden = !esAdmin();
+  document.querySelector("#boton-carrito").hidden = esAdmin();
+  const botonPedidos = document.querySelector("#boton-pedidos");
+  botonPedidos.hidden = false;
+  botonPedidos.textContent = esAdmin() ? "Ventas" : "Mis compras";
 }
 
 document.querySelector("#boton-salir").addEventListener("click", () => cerrarSesion());
@@ -112,40 +124,55 @@ function tarjetaProducto(p) {
     <p class="producto__ref"></p>
     <p class="producto__precio"></p>
     <p class="producto__precios-mayor"></p>
-    <div class="producto__stock">
-      <span class="stock-texto"></span>
-      <div class="stock-botones">
-        <button type="button" data-accion="restar" aria-label="Restar 1 al stock">−</button>
-        <button type="button" data-accion="sumar" aria-label="Sumar 1 al stock">+</button>
-      </div>
-    </div>`;
-  // textContent (no innerHTML) para los datos: así nada del usuario se ejecuta como HTML
+    <div class="producto__stock"><span class="stock-texto"></span></div>`;
+  // textContent (no innerHTML) para los datos: así nada se ejecuta como HTML
   cuerpo.querySelector(".etiqueta").textContent = p.categoria;
   cuerpo.querySelector(".producto__nombre").textContent = p.nombre;
   cuerpo.querySelector(".producto__ref").textContent = p.referencia ? `Ref. ${p.referencia}` : "Sin referencia";
   cuerpo.querySelector(".producto__precio").textContent = pesos.format(p.precio);
-  const mayor = [];
-  if (p.precio_mayorista) mayor.push(`Mayorista ${pesos.format(p.precio_mayorista)}`);
-  if (p.precio_distribuidor) mayor.push(`Distribuidor ${pesos.format(p.precio_distribuidor)}`);
-  cuerpo.querySelector(".producto__precios-mayor").textContent = mayor.join(" · ");
-  pintarStock(cuerpo, p.stock);
 
   const acciones = document.createElement("div");
   acciones.className = "producto__acciones";
-  acciones.innerHTML = `<button class="boton boton--borde boton--chico" type="button" data-accion="editar">Editar</button>`;
+
   if (esAdmin()) {
-    acciones.insertAdjacentHTML("beforeend",
-      `<button class="boton boton--peligro boton--chico" type="button" data-accion="borrar">Borrar</button>`);
+    // Admin: precios por mayor, botones de stock (PATCH), Editar (PUT) y Borrar (DELETE)
+    const mayor = [];
+    if (p.precio_mayorista) mayor.push(`Mayorista ${pesos.format(p.precio_mayorista)}`);
+    if (p.precio_distribuidor) mayor.push(`Distribuidor ${pesos.format(p.precio_distribuidor)}`);
+    cuerpo.querySelector(".producto__precios-mayor").textContent = mayor.join(" · ");
+    cuerpo.querySelector(".producto__stock").insertAdjacentHTML("beforeend", `
+      <div class="stock-botones">
+        <button type="button" data-accion="restar" aria-label="Restar 1 al stock">−</button>
+        <button type="button" data-accion="sumar" aria-label="Sumar 1 al stock">+</button>
+      </div>`);
+    acciones.innerHTML = `
+      <button class="boton boton--borde boton--chico" type="button" data-accion="editar">Editar</button>
+      <button class="boton boton--peligro boton--chico" type="button" data-accion="borrar">Borrar</button>`;
+  } else {
+    // Usuario: solo ver y agregar al carrito
+    acciones.innerHTML = `
+      <button class="boton boton--primario boton--chico" type="button" data-accion="carrito">Agregar al carrito</button>`;
   }
 
+  pintarStock(art, p.stock, cuerpo);
   art.append(img, cuerpo, acciones);
   return art;
 }
 
-function pintarStock(contenedor, stock) {
-  const span = contenedor.querySelector(".stock-texto");
-  span.innerHTML = stock > 0 ? `Stock: <strong>${stock}</strong>` : `<span class="agotado">Agotado</span>`;
-  contenedor.querySelector('[data-accion="restar"]').disabled = stock <= 0;
+function pintarStock(tarjeta, stock, cuerpo = tarjeta) {
+  const span = cuerpo.querySelector(".stock-texto");
+  if (stock <= 0) {
+    span.innerHTML = `<span class="agotado">Agotado</span>`;
+  } else {
+    span.innerHTML = esAdmin() ? `Stock: <strong>${stock}</strong>` : `Disponibles: <strong>${stock}</strong>`;
+  }
+  const restar = cuerpo.querySelector('[data-accion="restar"]');
+  if (restar) restar.disabled = stock <= 0;
+  const botonCarrito = tarjeta.querySelector('[data-accion="carrito"]');
+  if (botonCarrito) {
+    botonCarrito.disabled = stock <= 0;
+    botonCarrito.textContent = stock <= 0 ? "Agotado" : "Agregar al carrito";
+  }
 }
 
 let peticionActual = 0;
@@ -160,6 +187,8 @@ async function cargarProductos() {
     });
     if (numero !== peticionActual) return;
 
+    productosVisibles.clear();
+    productos.forEach(p => productosVisibles.set(p.id, p));
     lista.replaceChildren(...productos.map(tarjetaProducto));
     if (productos.length === 0) {
       lista.innerHTML = `<p class="vacio">No hay productos con esos filtros.</p>`;
@@ -178,7 +207,7 @@ buscar.addEventListener("input", () => {
 });
 filtroCategoria.addEventListener("change", cargarProductos);
 
-// ---------- Formulario: crear (POST) y editar (PUT) ----------
+// ---------- Admin: formulario para crear (POST) y editar (PUT) ----------
 function abrirFormulario(producto = null) {
   editandoId = producto?.id ?? null;
   form.reset();
@@ -223,7 +252,7 @@ form.addEventListener("submit", async (evento) => {
     modal.close();
     await cargarProductos();
   } catch (error) {
-    if (error.status === 401) return manejarError(error);
+    if (error.status === 401 || error.status === 403) return manejarError(error);
     // 400 -> cada mensaje debajo de su campo
     if (!mostrarErrores(form, error.errores)) mostrarAviso(avisoForm, error.message);
   } finally {
@@ -240,21 +269,28 @@ lista.addEventListener("click", async (e) => {
   const accion = boton.dataset.accion;
 
   try {
+    // Usuario: agregar al carrito (carrito.page.js)
+    if (accion === "carrito") {
+      agregarAlCarrito(productosVisibles.get(id));
+    }
+
+    // Admin: GET /productos/:id -> datos frescos de la API para el formulario
     if (accion === "editar") {
-      // GET /productos/:id -> datos frescos de la API para el formulario
       abrirFormulario(await obtenerProducto(id));
     }
 
+    // Admin: PATCH /productos/:id con solo el stock
     if (accion === "sumar" || accion === "restar") {
-      // PATCH /productos/:id con solo el stock
       const actual = Number(tarjeta.querySelector(".stock-texto strong")?.textContent ?? 0);
       const nuevo = accion === "sumar" ? actual + 1 : actual - 1;
       boton.disabled = true;
       const producto = await cambiarProducto(id, { stock: nuevo });
+      productosVisibles.set(id, producto);
       pintarStock(tarjeta, producto.stock);
       boton.disabled = false;
     }
 
+    // Admin: DELETE /productos/:id
     if (accion === "borrar") {
       document.querySelector("#borrar-nombre").textContent =
         tarjeta.querySelector(".producto__nombre").textContent;
@@ -265,6 +301,7 @@ lista.addEventListener("click", async (e) => {
         try {
           await eliminarProducto(id);                // DELETE -> 204
           tarjeta.remove();
+          productosVisibles.delete(id);
           mostrarToast("Producto borrado");
           const total = lista.querySelectorAll(".producto").length;
           contador.textContent = `${total} producto${total === 1 ? "" : "s"}`;
@@ -282,15 +319,14 @@ lista.addEventListener("click", async (e) => {
 
 // ---------- Inicio ----------
 async function iniciar() {
-  pintarUsuario();
   try {
-    // El rol puede haber cambiado en la BD: se pide el perfil actualizado
+    // Nombre y rol actuales del usuario, desde la base de datos
     usuario = await obtenerPerfil();
-    actualizarUsuario(usuario);
-    pintarUsuario();
   } catch (error) {
-    if (manejarError(error)) return;
+    if (!manejarError(error)) mostrarAviso(mensajeLista, error.message);
+    return;
   }
+  prepararVista();
 
   try {
     await cargarCategorias();

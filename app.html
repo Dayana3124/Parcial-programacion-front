@@ -13,6 +13,12 @@
     <div class="barra__usuario">
       <span id="usuario-nombre"></span>
       <span id="usuario-rol" class="etiqueta"></span>
+      <!-- Usuario: "Mis compras" · Admin: "Ventas" -->
+      <button id="boton-pedidos" class="boton boton--borde" type="button" hidden>Mis compras</button>
+      <!-- Solo usuario -->
+      <button id="boton-carrito" class="boton boton--primario boton-carrito" type="button" hidden>
+        🛍 Carrito <span id="carrito-cantidad" class="burbuja">0</span>
+      </button>
       <button id="boton-salir" class="boton boton--borde" type="button">Cerrar sesión</button>
     </div>
   </header>
@@ -20,10 +26,11 @@
   <main class="contenedor">
     <section class="encabezado">
       <div>
-        <h1>Productos</h1>
+        <h1 id="titulo-pagina">Productos</h1>
         <p id="contador" class="texto-suave">Cargando…</p>
       </div>
-      <button id="boton-nuevo" class="boton boton--primario" type="button">+ Nuevo producto</button>
+      <!-- Solo admin -->
+      <button id="boton-nuevo" class="boton boton--primario" type="button" hidden>+ Nuevo producto</button>
     </section>
 
     <section class="filtros">
@@ -120,6 +127,34 @@
     </form>
   </dialog>
 
+  <!-- Carrito (solo usuario): POST /pedidos -->
+  <dialog id="modal-carrito" class="modal">
+    <form id="form-carrito" class="formulario" novalidate>
+      <header class="modal__cabecera">
+        <h2>Tu carrito</h2>
+        <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </header>
+      <p id="mensaje-carrito" class="aviso" hidden></p>
+      <div id="lista-carrito" class="carrito"></div>
+      <p class="carrito__total">Total: <strong id="carrito-total">$ 0</strong></p>
+      <footer class="modal__pie">
+        <button class="boton boton--borde" type="button" data-cerrar>Seguir comprando</button>
+        <button id="boton-comprar" class="boton boton--primario" type="submit">Comprar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Mis compras (usuario) / Ventas (admin): GET /pedidos -->
+  <dialog id="modal-pedidos" class="modal">
+    <div class="formulario">
+      <header class="modal__cabecera">
+        <h2 id="pedidos-titulo">Mis compras</h2>
+        <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </header>
+      <div id="lista-pedidos" class="pedidos"></div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" hidden></div>
 
   <!-- Scripts en orden: primero la configuración, luego los services y al final la página -->
@@ -129,7 +164,9 @@
   <script src="js/services/auth.service.js"></script>
   <script src="js/services/productos.service.js"></script>
   <script src="js/services/categorias.service.js"></script>
+  <script src="js/services/pedidos.service.js"></script>
   <script src="js/pages/formularios.js"></script>
+  <script src="js/pages/carrito.page.js"></script>
   <script src="js/pages/app.page.js"></script>
 </body>
 </html>
