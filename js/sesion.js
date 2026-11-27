@@ -5,26 +5,26 @@
 const CLAVE_TOKEN = "token";
 const CLAVE_USUARIO = "usuario";
 
-export function guardarSesion(token, usuario) {
+function guardarSesion(token, usuario) {
   localStorage.setItem(CLAVE_TOKEN, token);
   localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
-export function obtenerToken() {
+function obtenerToken() {
   return localStorage.getItem(CLAVE_TOKEN);
 }
 
-export function obtenerUsuario() {
+function obtenerUsuario() {
   const texto = localStorage.getItem(CLAVE_USUARIO);
   return texto ? JSON.parse(texto) : null;
 }
 
 // Para actualizar nombre/rol con lo que diga la API (GET /auth/perfil)
-export function actualizarUsuario(usuario) {
+function actualizarUsuario(usuario) {
   localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
-export function cerrarSesion(mensaje) {
+function cerrarSesion(mensaje) {
   localStorage.removeItem(CLAVE_TOKEN);
   localStorage.removeItem(CLAVE_USUARIO);
   // El mensaje se muestra en la pantalla de login (ej. "Tu sesión venció")
@@ -42,7 +42,7 @@ function tokenVencido(token) {
   }
 }
 
-export function haySesion() {
+function haySesion() {
   const token = obtenerToken();
   return Boolean(token) && !tokenVencido(token);
 }

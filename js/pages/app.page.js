@@ -1,14 +1,4 @@
 // app.html: el CRUD de productos
-import {
-  listarProductos, obtenerProducto, crearProducto,
-  actualizarProducto, cambiarProducto, eliminarProducto
-} from "../services/productos.service.js";
-import { listarCategorias } from "../services/categorias.service.js";
-import { obtenerPerfil } from "../services/auth.service.js";
-import { haySesion, obtenerUsuario, actualizarUsuario, cerrarSesion } from "../sesion.js";
-import {
-  limpiarErrores, mostrarErrores, mostrarAviso, leerFormulario, cargando
-} from "./formularios.js";
 
 // Sin sesión no se entra a esta página
 if (!haySesion()) cerrarSesion("Inicia sesión para ver los productos.");

@@ -1,9 +1,4 @@
 // index.html: iniciar sesión y crear cuenta
-import { registrar, iniciarSesion } from "../services/auth.service.js";
-import { guardarSesion, haySesion } from "../sesion.js";
-import {
-  limpiarErrores, mostrarErrores, mostrarAviso, leerFormulario, cargando
-} from "./formularios.js";
 
 // Si ya hay sesión, ir directo a los productos
 if (haySesion()) window.location.href = "app.html";

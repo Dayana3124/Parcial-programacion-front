@@ -10,11 +10,10 @@ Los productos siempre vienen de la API.
 ## Cómo ejecutarla
 
 1. Enciende primero la API ([Parcial-programacion](https://github.com/Dayana3124/Parcial-programacion), con `npm start`; su README explica cómo crear la base de datos). Debe quedar en `http://localhost:3000`.
-2. Abre esta carpeta en VS Code y, con la extensión **Live Server**, haz clic derecho en `index.html` → **Open with Live Server**.
-   Se abre en `http://127.0.0.1:5500`.
+2. Abre `index.html` con **doble clic** (o con Live Server si lo prefieres). Las dos formas funcionan.
 
-> Importante: no abras el HTML con doble clic (`file://`). Los archivos JS usan `import`/`export` (módulos)
-> y el navegador solo los carga desde un servidor, como Live Server.
+Los archivos JS se cargan con `<script src="...">` en orden (config → sesión → services → página),
+sin módulos, para que la página funcione también abierta directamente como archivo.
 
 Si la API corre en otro puerto, cámbialo en `js/config.js`.
 

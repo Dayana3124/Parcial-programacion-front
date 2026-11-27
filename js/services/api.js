@@ -3,10 +3,8 @@
 // - Manda el body como JSON
 // - Si la ruta es protegida, pone el token en el encabezado Authorization
 // - Si la API responde con error, lanza un ErrorApi con el status y los errores por campo
-import { API_URL } from "../config.js";
-import { obtenerToken } from "../sesion.js";
 
-export class ErrorApi extends Error {
+class ErrorApi extends Error {
   constructor(status, datos) {
     super(datos?.error ?? "Ocurrió un error");
     this.status = status;
@@ -14,7 +12,7 @@ export class ErrorApi extends Error {
   }
 }
 
-export async function peticion(ruta, { metodo = "GET", body, conToken = false } = {}) {
+async function peticion(ruta, { metodo = "GET", body, conToken = false } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (conToken) headers["Authorization"] = `Bearer ${obtenerToken()}`;
