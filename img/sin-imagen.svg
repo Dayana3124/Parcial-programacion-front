@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#fde8f1"/>
+  <g fill="none" stroke="#d63f7c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+    <rect x="170" y="190" width="60" height="120" rx="10"/>
+    <path d="M178 190v-50l44-30v80"/>
+  </g>
+  <text x="200" y="350" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" fill="#b02a63" opacity=".7">Sin imagen</text>
+</svg>

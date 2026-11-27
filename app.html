@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Glam · Productos</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <header class="barra">
+    <p class="logo">Tienda <span>Glam</span></p>
+    <div class="barra__usuario">
+      <span id="usuario-nombre"></span>
+      <span id="usuario-rol" class="etiqueta"></span>
+      <button id="boton-salir" class="boton boton--borde" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="encabezado">
+      <div>
+        <h1>Productos</h1>
+        <p id="contador" class="texto-suave">Cargando…</p>
+      </div>
+      <button id="boton-nuevo" class="boton boton--primario" type="button">+ Nuevo producto</button>
+    </section>
+
+    <section class="filtros">
+      <input id="filtro-buscar" type="search" placeholder="Buscar por nombre o referencia…" aria-label="Buscar">
+      <select id="filtro-categoria" aria-label="Categoría">
+        <option value="">Todas las categorías</option>
+      </select>
+    </section>
+
+    <nav id="chips-categorias" class="chips" aria-label="Categorías"></nav>
+
+    <p id="mensaje-lista" class="aviso" hidden></p>
+    <section id="lista-productos" class="grilla" aria-live="polite"></section>
+  </main>
+
+  <!-- Formulario para crear (POST) y editar (PUT) -->
+  <dialog id="modal-producto" class="modal">
+    <form id="form-producto" class="formulario" novalidate>
+      <header class="modal__cabecera">
+        <h2 id="modal-titulo">Nuevo producto</h2>
+        <button class="boton-icono" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </header>
+
+      <p id="mensaje-formulario" class="aviso" hidden></p>
+
+      <div class="campo">
+        <label for="p-nombre">Nombre *</label>
+        <input id="p-nombre" name="nombre" type="text" placeholder="Ej. Labial mate rojo">
+        <p class="error-campo" data-error="nombre"></p>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="p-referencia">Referencia</label>
+          <input id="p-referencia" name="referencia" type="text" placeholder="Ej. ABM-025">
+          <p class="error-campo" data-error="referencia"></p>
+        </div>
+        <div class="campo">
+          <label for="p-categoria">Categoría *</label>
+          <select id="p-categoria" name="categoria_id">
+            <option value="">Elige una…</option>
+          </select>
+          <p class="error-campo" data-error="categoria_id"></p>
+        </div>
+      </div>
+
+      <div class="fila fila--3">
+        <div class="campo">
+          <label for="p-precio">Precio *</label>
+          <input id="p-precio" name="precio" type="number" min="1" step="100" placeholder="20000">
+          <p class="error-campo" data-error="precio"></p>
+        </div>
+        <div class="campo">
+          <label for="p-mayorista">Precio mayorista</label>
+          <input id="p-mayorista" name="precio_mayorista" type="number" min="1" step="100">
+          <p class="error-campo" data-error="precio_mayorista"></p>
+        </div>
+        <div class="campo">
+          <label for="p-distribuidor">Precio distribuidor</label>
+          <input id="p-distribuidor" name="precio_distribuidor" type="number" min="1" step="100">
+          <p class="error-campo" data-error="precio_distribuidor"></p>
+        </div>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="p-stock">Stock *</label>
+          <input id="p-stock" name="stock" type="number" min="0" step="1" placeholder="10">
+          <p class="error-campo" data-error="stock"></p>
+        </div>
+        <div class="campo">
+          <label for="p-imagen">Imagen (ruta o URL)</label>
+          <input id="p-imagen" name="imagen" type="text" placeholder="img/productos/… o https://…">
+          <p class="error-campo" data-error="imagen"></p>
+        </div>
+      </div>
+
+      <footer class="modal__pie">
+        <button class="boton boton--borde" type="button" data-cerrar>Cancelar</button>
+        <button id="boton-guardar" class="boton boton--primario" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmación para borrar (DELETE) -->
+  <dialog id="modal-borrar" class="modal modal--chico">
+    <form method="dialog" class="formulario">
+      <h2>¿Borrar producto?</h2>
+      <p>Vas a borrar <strong id="borrar-nombre"></strong>. Esta acción no se puede deshacer.</p>
+      <footer class="modal__pie">
+        <button class="boton boton--borde" value="no">Cancelar</button>
+        <button class="boton boton--peligro" value="si">Sí, borrar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/pages/app.page.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Glam · Iniciar sesión</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="pagina-acceso">
+
+  <main class="acceso">
+    <section class="acceso__marca">
+      <p class="logo">Tienda <span>Glam</span></p>
+      <h1>Tu inventario de maquillaje, en un solo lugar.</h1>
+      <p>Sombras, labiales, bases, rubores y más. Inicia sesión para crear, editar y organizar los productos de la tienda.</p>
+      <div class="acceso__collage" aria-hidden="true">
+        <img src="img/productos/paleta-de-sombras-alma-beauty.jpg" alt="">
+        <img src="img/productos/rubor-liquido-sheglam-pink-slip.jpg" alt="">
+        <img src="img/productos/jelly-pop-majikal-cherry.jpg" alt="">
+        <img src="img/productos/iluminador-bloom-glow.jpg" alt="">
+      </div>
+    </section>
+
+    <section class="tarjeta acceso__formularios">
+      <div class="pestanas" role="tablist">
+        <button class="pestana activa" type="button" role="tab" data-pestana="login">Iniciar sesión</button>
+        <button class="pestana" type="button" role="tab" data-pestana="registro">Crear cuenta</button>
+      </div>
+
+      <p id="mensaje-general" class="aviso" hidden></p>
+
+      <!-- LOGIN -->
+      <form id="form-login" class="formulario" novalidate>
+        <div class="campo">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="ana@correo.com">
+          <p class="error-campo" data-error="email"></p>
+        </div>
+        <div class="campo">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password">
+          <p class="error-campo" data-error="password"></p>
+        </div>
+        <button class="boton boton--primario" type="submit">Entrar</button>
+      </form>
+
+      <!-- REGISTRO -->
+      <form id="form-registro" class="formulario" novalidate hidden>
+        <div class="campo">
+          <label for="registro-nombre">Nombre</label>
+          <input id="registro-nombre" name="nombre" type="text" autocomplete="name" placeholder="Ana Pérez">
+          <p class="error-campo" data-error="nombre"></p>
+        </div>
+        <div class="campo">
+          <label for="registro-email">Email</label>
+          <input id="registro-email" name="email" type="email" autocomplete="email" placeholder="ana@correo.com">
+          <p class="error-campo" data-error="email"></p>
+        </div>
+        <div class="campo">
+          <label for="registro-password">Contraseña</label>
+          <input id="registro-password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+          <p class="error-campo" data-error="password"></p>
+        </div>
+        <button class="boton boton--primario" type="submit">Crear cuenta</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/login.page.js"></script>
+</body>
+</html>
