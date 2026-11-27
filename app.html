@@ -122,6 +122,15 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <!-- Si se abre con doble clic (file://) los módulos JS no cargan: avisar -->
+  <script>
+    if (location.protocol === "file:") {
+      document.body.insertAdjacentHTML("afterbegin",
+        '<p class="aviso aviso--archivo">Abriste el archivo con doble clic y así el JavaScript no funciona. ' +
+        'Ábrelo con <strong>Live Server</strong> (clic derecho en index.html → Open with Live Server) ' +
+        'o en <strong>http://127.0.0.1:5500/index.html</strong>.</p>');
+    }
+  </script>
   <script type="module" src="js/pages/app.page.js"></script>
 </body>
 </html>

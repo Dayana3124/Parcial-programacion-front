@@ -112,6 +112,10 @@ h1, h2 { margin: 0; line-height: 1.2; }
   font-size: .9rem;
 }
 .aviso--ok { background: #eaf7ef; color: var(--verde); }
+.aviso--archivo {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  border-radius: 0; text-align: center; padding: 14px; font-size: 1rem;
+}
 
 /* ---------- Página de acceso (index.html) ---------- */
 .pagina-acceso { display: grid; place-items: center; padding: 24px; }
