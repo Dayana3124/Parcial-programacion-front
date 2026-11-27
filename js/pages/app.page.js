@@ -148,8 +148,33 @@ function tarjetaProducto(p) {
     acciones.innerHTML = `
       <button class="boton boton--borde boton--chico" type="button" data-accion="editar">Editar</button>
       <button class="boton boton--peligro boton--chico" type="button" data-accion="borrar">Borrar</button>`;
+    // Admin: lista de tonos (solo para ver; se cambian en Editar)
+    if (p.tonos.length > 0) {
+      const listaTonos = document.createElement("p");
+      listaTonos.className = "producto__tonos-lista";
+      listaTonos.textContent = `${p.tonos.length} tono${p.tonos.length === 1 ? "" : "s"}: ${p.tonos.join(", ")}`;
+      cuerpo.append(listaTonos);
+    }
   } else {
-    // Usuario: solo ver y agregar al carrito
+    // Usuario: escoger tono (si el producto tiene) y agregar al carrito
+    if (p.tonos.length === 1) {
+      const unico = document.createElement("p");
+      unico.className = "producto__tono-unico";
+      unico.textContent = `Tono: ${p.tonos[0]}`;
+      cuerpo.append(unico);
+    } else if (p.tonos.length > 1) {
+      const campo = document.createElement("div");
+      campo.className = "campo producto__tono";
+      campo.innerHTML = `
+        <label>Tono</label>
+        <select data-tono><option value="">Escoge un tono…</option></select>
+        <p class="error-campo" data-error="tono"></p>`;
+      const select = campo.querySelector("select");
+      select.id = `tono-${p.id}`;
+      campo.querySelector("label").htmlFor = select.id;
+      p.tonos.forEach(t => select.append(new Option(t, t)));
+      cuerpo.append(campo);
+    }
     acciones.innerHTML = `
       <button class="boton boton--primario boton--chico" type="button" data-accion="carrito">Agregar al carrito</button>`;
   }
@@ -221,6 +246,7 @@ function abrirFormulario(producto = null) {
       "precio_mayorista", "precio_distribuidor", "stock", "imagen"]) {
       form.elements[campo].value = producto[campo] ?? "";
     }
+    form.elements.tonos.value = (producto.tonos ?? []).join(", ");
   }
   modal.showModal();
   form.elements.nombre.focus();
@@ -239,6 +265,8 @@ form.addEventListener("submit", async (evento) => {
   for (const campo of ["categoria_id", "precio", "precio_mayorista", "precio_distribuidor", "stock"]) {
     datos[campo] = datos[campo] === "" ? null : Number(datos[campo]);
   }
+  // "01, 02 Rosado, 03"  ->  ["01", "02 Rosado", "03"]
+  datos.tonos = datos.tonos.split(",").map(t => t.trim()).filter(Boolean);
 
   cargando(botonGuardar, true, "Guardando…");
   try {
@@ -269,9 +297,26 @@ lista.addEventListener("click", async (e) => {
   const accion = boton.dataset.accion;
 
   try {
-    // Usuario: agregar al carrito (carrito.page.js)
+    // Usuario: agregar al carrito (carrito.page.js), con el tono escogido
     if (accion === "carrito") {
-      agregarAlCarrito(productosVisibles.get(id));
+      const producto = productosVisibles.get(id);
+      const select = tarjeta.querySelector("[data-tono]");
+      const errorTono = tarjeta.querySelector('[data-error="tono"]');
+      let tono = null;
+      if (producto.tonos.length === 1) tono = producto.tonos[0];
+      if (select) {
+        if (!select.value) {
+          // Error debajo del campo de tono, como en los formularios
+          errorTono.textContent = "Escoge un tono antes de agregarlo";
+          select.closest(".campo").classList.add("con-error");
+          select.focus();
+          return;
+        }
+        tono = select.value;
+        errorTono.textContent = "";
+        select.closest(".campo").classList.remove("con-error");
+      }
+      agregarAlCarrito(producto, tono);
     }
 
     // Admin: GET /productos/:id -> datos frescos de la API para el formulario

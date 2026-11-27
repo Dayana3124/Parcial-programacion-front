@@ -21,7 +21,7 @@ Si la API corre en otro puerto, cámbialo en `js/config.js`.
 
 | Rol | Qué ve en `app.html` |
 |---|---|
-| **Cliente** (cualquiera que se registre) | Catálogo con buscador y filtros, botón **Agregar al carrito**, **Carrito** para comprar y **Mis compras** |
+| **Cliente** (cualquiera que se registre) | Catálogo con buscador y filtros, **selector de tono** en los productos que tienen tonos, botón **Agregar al carrito**, **Carrito** para comprar y **Mis compras** |
 | **Administrador** | Botón **+ Nuevo producto**, en cada producto **Editar**, **Borrar** y **− / +** del stock, precios por mayor, y **Ventas** (todos los pedidos con el cliente) |
 
 **Admin de prueba:** admin@maquillaje.com / admin123.
@@ -38,7 +38,7 @@ Parcial-programacion-front/
 ├── css/
 │   └── estilos.css
 ├── img/
-│   ├── productos/        fotos de los 110 productos
+│   ├── productos/        fotos de los 139 productos
 │   └── sin-imagen.svg
 └── js/
     ├── config.js         la URL de la API
@@ -75,5 +75,6 @@ Parcial-programacion-front/
 
 En cada petición protegida se envía `Authorization: Bearer <token>`.
 Cuando la API responde 400, cada mensaje aparece debajo de su campo (en el formulario
-o debajo del producto en el carrito si no alcanza el stock).
+o debajo del producto en el carrito si falta el tono o no alcanza el stock).
+Si el cliente da "Agregar al carrito" sin escoger tono, el error sale debajo del selector de tono.
 Si el token vence (401), la página cierra la sesión y vuelve al login.

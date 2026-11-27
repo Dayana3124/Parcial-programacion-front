@@ -184,6 +184,19 @@ h1, h2 { margin: 0; line-height: 1.2; }
   background: var(--blanco); cursor: pointer; font-weight: 700; color: var(--rosa-oscuro);
 }
 .producto__acciones { display: flex; gap: 8px; padding: 0 14px 14px; }
+
+/* Tonos */
+.producto__tono { margin-top: 6px; gap: 4px; }
+.producto__tono label { font-size: .8rem; }
+.producto__tono select { padding: 7px 10px; font-size: .88rem; }
+.producto__tono-unico { margin: 6px 0 0; font-size: .85rem; color: var(--tinta-suave); }
+.producto__tonos-lista { margin: 6px 0 0; font-size: .78rem; color: var(--tinta-suave); line-height: 1.35; }
+.campo textarea {
+  font: inherit; padding: 10px 12px; border: 1px solid var(--rosa-borde);
+  border-radius: 10px; resize: vertical; width: 100%;
+}
+.campo textarea:focus { outline: 2px solid var(--rosa); outline-offset: 1px; }
+.campo.con-error textarea { border-color: var(--rojo); background: #fff5f5; }
 .producto__acciones .boton { flex: 1; }
 
 .vacio { grid-column: 1 / -1; text-align: center; color: var(--tinta-suave); padding: 40px 0; }

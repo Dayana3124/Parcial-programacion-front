@@ -2,7 +2,8 @@
 // El carrito vive solo en memoria (una variable): localStorage es únicamente para el token.
 // Usa funciones de app.page.js: mostrarToast, manejarError, cargarProductos, esAdmin, pesos.
 
-const carrito = new Map(); // producto_id -> { producto, cantidad }
+// Una línea por producto + tono: el mismo labial en dos tonos son dos líneas.
+const carrito = new Map(); // "id|tono" -> { producto, tono, cantidad }
 
 const modalCarrito = document.querySelector("#modal-carrito");
 const formCarrito = document.querySelector("#form-carrito");
@@ -15,16 +16,28 @@ const burbujaCarrito = document.querySelector("#carrito-cantidad");
 const modalPedidos = document.querySelector("#modal-pedidos");
 const listaPedidos = document.querySelector("#lista-pedidos");
 
+function claveCarrito(id, tono) {
+  return `${id}|${tono ?? ""}`;
+}
+
+// El stock es por producto: se suman todas las líneas (todos los tonos) de ese producto
+function unidadesDelProducto(id) {
+  let total = 0;
+  carrito.forEach(item => { if (item.producto.id === id) total += item.cantidad; });
+  return total;
+}
+
 // ---------- Agregar ----------
-function agregarAlCarrito(producto) {
+function agregarAlCarrito(producto, tono = null) {
   if (!producto) return;
-  const actual = carrito.get(producto.id)?.cantidad ?? 0;
-  if (actual >= producto.stock) {
+  if (unidadesDelProducto(producto.id) >= producto.stock) {
     return mostrarToast(`Solo hay ${producto.stock} unidades de ${producto.nombre}`, "error");
   }
-  carrito.set(producto.id, { producto, cantidad: actual + 1 });
+  const clave = claveCarrito(producto.id, tono);
+  const actual = carrito.get(clave)?.cantidad ?? 0;
+  carrito.set(clave, { producto, tono, cantidad: actual + 1 });
   actualizarBurbuja();
-  mostrarToast(`Agregaste ${producto.nombre} al carrito`);
+  mostrarToast(`Agregaste ${producto.nombre}${tono ? ` (tono ${tono})` : ""} al carrito`);
 }
 
 function actualizarBurbuja() {
@@ -44,12 +57,12 @@ function pintarCarrito() {
   }
 
   let total = 0;
-  carrito.forEach(({ producto, cantidad }, id) => {
+  carrito.forEach(({ producto, tono, cantidad }, clave) => {
     total += producto.precio * cantidad;
 
     const fila = document.createElement("div");
     fila.className = "carrito__item campo";
-    fila.dataset.id = id;
+    fila.dataset.clave = clave;
     fila.innerHTML = `
       <img alt="">
       <div class="carrito__info">
@@ -63,15 +76,16 @@ function pintarCarrito() {
       </div>
       <p class="carrito__subtotal"></p>
       <button type="button" class="boton-icono" data-quitar aria-label="Quitar del carrito">🗑</button>
-      <p class="error-campo" data-error="producto_${id}"></p>`;
+      <p class="error-campo" data-error="producto_${producto.id}"></p>`;
     const img = fila.querySelector("img");
     img.src = producto.imagen || "img/sin-imagen.svg";
     img.onerror = () => { img.onerror = null; img.src = "img/sin-imagen.svg"; };
     fila.querySelector(".carrito__nombre").textContent = producto.nombre;
-    fila.querySelector(".carrito__precio").textContent = `${pesos.format(producto.precio)} c/u`;
+    fila.querySelector(".carrito__precio").textContent =
+      (tono ? `Tono: ${tono} · ` : "") + `${pesos.format(producto.precio)} c/u`;
     fila.querySelector("input").value = cantidad;
     fila.querySelector(".carrito__subtotal").textContent = pesos.format(producto.precio * cantidad);
-    fila.querySelector('[data-cambio="1"]').disabled = cantidad >= producto.stock;
+    fila.querySelector('[data-cambio="1"]').disabled = unidadesDelProducto(producto.id) >= producto.stock;
     listaCarrito.append(fila);
   });
 
@@ -89,15 +103,16 @@ modalCarrito.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("
 listaCarrito.addEventListener("click", (e) => {
   const fila = e.target.closest(".carrito__item");
   if (!fila) return;
-  const id = Number(fila.dataset.id);
-  const item = carrito.get(id);
+  const clave = fila.dataset.clave;
+  const item = carrito.get(clave);
 
   if (e.target.closest("[data-quitar]")) {
-    carrito.delete(id);
+    carrito.delete(clave);
   } else if (e.target.closest("[data-cambio]")) {
-    const nueva = item.cantidad + Number(e.target.closest("[data-cambio]").dataset.cambio);
-    if (nueva <= 0) carrito.delete(id);
-    else if (nueva <= item.producto.stock) item.cantidad = nueva;
+    const cambio = Number(e.target.closest("[data-cambio]").dataset.cambio);
+    const nueva = item.cantidad + cambio;
+    if (nueva <= 0) carrito.delete(clave);
+    else if (cambio < 0 || unidadesDelProducto(item.producto.id) < item.producto.stock) item.cantidad = nueva;
   } else {
     return;
   }
@@ -105,13 +120,30 @@ listaCarrito.addEventListener("click", (e) => {
   pintarCarrito();
 });
 
+// Muestra cada error de la API debajo de TODAS las líneas de ese producto
+function mostrarErroresCarrito(errores = {}) {
+  let alguno = false;
+  for (const [campo, mensaje] of Object.entries(errores)) {
+    formCarrito.querySelectorAll(`[data-error="${campo}"]`).forEach(p => {
+      p.textContent = mensaje;
+      p.closest(".campo")?.classList.add("con-error");
+      alguno = true;
+    });
+  }
+  return alguno;
+}
+
 // ---------- Comprar (POST /pedidos) ----------
 formCarrito.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   limpiarErrores(formCarrito);
   mostrarAviso(avisoCarrito, "");
 
-  const items = [...carrito].map(([producto_id, item]) => ({ producto_id, cantidad: item.cantidad }));
+  const items = [...carrito.values()].map(item => ({
+    producto_id: item.producto.id,
+    cantidad: item.cantidad,
+    ...(item.tono ? { tono: item.tono } : {})
+  }));
   cargando(botonComprar, true, "Comprando…");
   try {
     const pedido = await crearPedido(items);
@@ -122,9 +154,9 @@ formCarrito.addEventListener("submit", async (evento) => {
     await cargarProductos(); // el stock bajó
   } catch (error) {
     if (manejarError(error)) return;
-    // 400: "Solo quedan 2 unidades…" debajo de cada producto del carrito
-    if (!mostrarErrores(formCarrito, error.errores)) mostrarAviso(avisoCarrito, error.message);
-    else mostrarAviso(avisoCarrito, error.message);
+    // 400: "Solo quedan 2 unidades…" o "Escoge un tono…" debajo de cada producto
+    mostrarErroresCarrito(error.errores);
+    mostrarAviso(avisoCarrito, error.message);
   } finally {
     cargando(botonComprar, false);
     botonComprar.disabled = carrito.size === 0;
@@ -166,7 +198,7 @@ async function abrirPedidos() {
       const ul = tarjeta.querySelector(".pedido__items");
       for (const item of p.items) {
         const li = document.createElement("li");
-        li.textContent = `${item.cantidad} × ${item.nombre} — ${pesos.format(item.precio_unitario * item.cantidad)}`;
+        li.textContent = `${item.cantidad} × ${item.nombre}${item.tono ? ` (tono ${item.tono})` : ""} — ${pesos.format(item.precio_unitario * item.cantidad)}`;
         ul.append(li);
       }
       listaPedidos.append(tarjeta);
