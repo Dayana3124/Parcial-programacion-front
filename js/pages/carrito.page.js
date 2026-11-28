@@ -1,6 +1,7 @@
 // Carrito de compras (usuario) y lista de pedidos (usuario: sus compras ; admin: ventas).
 // El carrito vive solo en memoria (una variable): localStorage es únicamente para el token.
-// Usa funciones de app.page.js: mostrarToast, manejarError, cargarProductos, esAdmin, pesos.
+// Usa funciones de js/pages/app/: mostrarToast y manejarError (avisos.js),
+// esAdmin y pesos (estado.js) y cargarProductos (lista.js).
 
 // Una línea por producto + tono: el mismo labial en dos tonos son dos líneas.
 const carrito = new Map(); // "id|tono" -> { producto, tono, cantidad }

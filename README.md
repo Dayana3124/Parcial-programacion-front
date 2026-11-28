@@ -12,7 +12,8 @@ Permite registrarse, iniciar y cerrar sesión, comprar productos de maquillaje y
 1. Enciende primero la API ([Parcial-programacion](https://github.com/Dayana3124/Parcial-programacion), con `npm start`; su README explica cómo crear la base de datos). Debe quedar en `http://localhost:3000`.
 2. Abre `index.html` con **doble clic** (o con Live Server si lo prefieres). Las dos formas funcionan.
 
-Los archivos JS se cargan con `<script src="...">` en orden (config → sesión → services → páginas),
+Los archivos JS se cargan con `<script src="...">` en orden (config → sesión → services → páginas;
+en `app.html` primero los de `js/pages/app/` y al final `app.page.js`, que arranca todo),
 sin módulos, para que la página funcione también abierta directamente como archivo.
 
 Si la API corre en otro puerto, cámbialo en `js/config.js`.
@@ -45,7 +46,16 @@ Parcial-programacion-front/
     ├── sesion.js         guarda y borra el token
     ├── pages/            DOM y eventos
     │   ├── login.page.js
-    │   ├── app.page.js      (catálogo y CRUD según el rol)
+    │   ├── app.page.js      (solo arranca app.html)
+    │   ├── app/             (la tienda, un archivo por tarea)
+    │   │   ├── estado.js       usuario, productos en pantalla y formato de precios
+    │   │   ├── avisos.js       mensajes (toast) y errores 401 / 403
+    │   │   ├── vista.js        barra de arriba y botones según el rol
+    │   │   ├── categorias.js   filtro y chips de categorías
+    │   │   ├── tarjeta.js      la tarjeta de cada producto (cliente / admin)
+    │   │   ├── lista.js        listar, buscar y filtrar productos
+    │   │   ├── formulario.js   crear y editar productos (admin)
+    │   │   └── acciones.js     botones de cada tarjeta: carrito, editar, stock, borrar
     │   ├── carrito.page.js  (carrito, comprar, mis compras / ventas)
     │   └── formularios.js   (mostrar errores debajo de cada campo)
     └── services/         aquí van todos los fetch
