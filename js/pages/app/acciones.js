@@ -7,7 +7,7 @@
 
 const modalBorrar = document.querySelector("#modal-borrar");
 
-// Cliente: lee el tono de la tarjeta y lo agrega al carrito (carrito.page.js)
+// Cliente: lee el tono de la tarjeta y lo agrega al carrito (carrito/estado.js)
 function agregarDesdeTarjeta(tarjeta, id) {
   const producto = productosVisibles.get(id);
   const select = tarjeta.querySelector("[data-tono]");

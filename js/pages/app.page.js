@@ -11,7 +11,11 @@
 //   lista.js       listar, buscar y filtrar productos
 //   formulario.js  crear y editar (admin)
 //   acciones.js    botones de cada tarjeta (carrito, editar, stock, borrar)
-// y el carrito / compras en js/pages/carrito.page.js.
+// y el carrito / compras en js/pages/carrito/:
+//   estado.js  qué hay en el carrito y agregar
+//   ver.js     ver el carrito, cambiar cantidades y quitar
+//   comprar.js comprar (POST /pedidos)
+//   pedidos.js mis compras / ventas (GET /pedidos)
 //
 // El rol se pide a la API (GET /auth/perfil); la API también lo revisa en cada petición.
 

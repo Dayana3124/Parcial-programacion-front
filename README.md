@@ -56,7 +56,11 @@ Parcial-programacion-front/
     │   │   ├── lista.js        listar, buscar y filtrar productos
     │   │   ├── formulario.js   crear y editar productos (admin)
     │   │   └── acciones.js     botones de cada tarjeta: carrito, editar, stock, borrar
-    │   ├── carrito.page.js  (carrito, comprar, mis compras / ventas)
+    │   ├── carrito/         (carrito y compras, un archivo por tarea)
+    │   │   ├── estado.js       qué hay en el carrito y agregar productos
+    │   │   ├── ver.js          ver el carrito, cambiar cantidades y quitar
+    │   │   ├── comprar.js      comprar (POST /pedidos)
+    │   │   └── pedidos.js      mis compras / ventas (GET /pedidos)
     │   └── formularios.js   (mostrar errores debajo de cada campo)
     └── services/         aquí van todos los fetch
         ├── api.js           (función común: URL, JSON y Authorization)
